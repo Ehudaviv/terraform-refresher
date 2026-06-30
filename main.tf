@@ -39,3 +39,11 @@ module "vpc" {
   environment   = local.env
   subnet_config = var.subnet_config
 }
+
+module "security" {
+  source = "./modules/security"
+
+  vpc_id      = module.vpc.vpc_id
+  environment = local.env
+}
+

@@ -17,3 +17,24 @@ output "private_data_subnet_ids" {
   value       = module.vpc.private_data_subnet_ids
   description = "List of IDs of private data subnets"
 }
+
+output "alb_sg_id" {
+  value       = module.security.alb_sg_id
+  description = "The ID of the ALB Security Group"
+}
+
+output "compute_sg_id" {
+  value       = module.security.compute_sg_id
+  description = "The ID of the Compute Security Group"
+}
+
+output "database_sg_id" {
+  value       = module.security.database_sg_id
+  description = "The ID of the Database Security Group"
+}
+
+output "iam_instance_profile_name" {
+  value       = module.security.iam_instance_profile_name
+  description = "The name of the IAM instance profile for compute instances"
+}
+
