@@ -57,4 +57,22 @@ module "database" {
   skip_rds                = var.skip_rds
 }
 
+module "compute" {
+  source = "./modules/compute"
+
+  vpc_id                    = module.vpc.vpc_id
+  environment               = local.env
+  public_subnet_ids         = module.vpc.public_subnet_ids
+  private_app_subnet_ids    = module.vpc.private_app_subnet_ids
+  compute_sg_id             = module.security.compute_sg_id
+  alb_sg_id                 = module.security.alb_sg_id
+  iam_instance_profile_name = module.security.iam_instance_profile_name
+  db_endpoint               = module.database.db_endpoint
+  db_name                   = module.database.db_name
+  db_username               = module.database.db_username
+  ssm_password_path         = module.database.ssm_password_path
+  skip_compute_ha           = var.skip_compute_ha
+}
+
+
 

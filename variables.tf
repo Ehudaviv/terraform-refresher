@@ -61,3 +61,10 @@ variable "skip_rds" {
   default     = true
 }
 
+variable "skip_compute_ha" {
+  type        = bool
+  description = "Skip deploying ASG and ALB (high availability compute) to avoid 501 errors in LocalStack Community Edition"
+  default     = true
+}
+
+

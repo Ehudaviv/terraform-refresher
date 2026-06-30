@@ -14,12 +14,12 @@ output "db_port" {
 }
 
 output "db_name" {
-  value       = one(concat(aws_db_instance.prod[*].db_name, aws_db_instance.dev[*].db_name))
+  value       = var.db_name
   description = "The name of the database"
 }
 
 output "db_username" {
-  value       = one(concat(aws_db_instance.prod[*].username, aws_db_instance.dev[*].username))
+  value       = var.db_username
   description = "The database master username"
 }
 

@@ -48,4 +48,15 @@ output "ssm_password_path" {
   description = "The SSM parameter path containing the database password"
 }
 
+output "alb_dns_name" {
+  value       = module.compute.alb_dns_name
+  description = "The DNS name of the Application Load Balancer"
+}
+
+output "grafana_url" {
+  value       = module.compute.grafana_url
+  description = "The URL to access the Grafana service"
+}
+
+
 
