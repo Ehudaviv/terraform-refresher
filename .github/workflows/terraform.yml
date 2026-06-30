@@ -1,0 +1,72 @@
+name: "Terraform GitOps Pipeline"
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+
+permissions:
+  id-token: write # Required for requesting the JWT to assume IAM roles via AWS OIDC
+  contents: read  # Required for checkout
+
+jobs:
+  validate-and-plan:
+    name: "Validate and Plan"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init
+        run: terraform init -backend=false # Initialize without backend validation for initial compile check
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      # Running security scanners inside CI/CD
+      - name: Run TFSec Scan
+        uses: aquasecurity/tfsec-pr-commenter-action@v1.2.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy:
+    name: "Deploy Environment"
+    needs: validate-and-plan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # Senior Standard: Authenticate with AWS using OIDC (IAM Identity Provider) instead of static Access Keys
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/github-actions-terraform-role # Replaced with your real AWS IAM Role ARN
+          aws-region: us-east-1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+
+      - name: Terraform Init
+        run: terraform init
+
+      # Dynamically deploy based on workspace targets
+      # (Defaults to production when merging changes to master)
+      - name: Select Workspace and Deploy
+        run: |
+          terraform workspace select prod || terraform workspace create prod
+          terraform apply -auto-approve -var environment_type=production
