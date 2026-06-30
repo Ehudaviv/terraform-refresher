@@ -2,11 +2,11 @@
 resource "aws_instance" "grafana" {
   count = (var.environment != "prod" || var.skip_compute_ha) ? 1 : 0
 
-  ami                  = var.ami_id
-  instance_type        = "t3.micro"
-  subnet_id            = var.private_app_subnet_ids[0]
+  ami                    = var.ami_id
+  instance_type          = "t3.micro"
+  subnet_id              = var.private_app_subnet_ids[0]
   vpc_security_group_ids = [var.compute_sg_id]
-  iam_instance_profile = var.iam_instance_profile_name
+  iam_instance_profile   = var.iam_instance_profile_name
 
   user_data = templatefile("${path.module}/userdata.sh", {
     ssm_password_path = var.ssm_password_path

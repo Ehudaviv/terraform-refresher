@@ -1,4 +1,6 @@
 terraform {
+  required_version = ">= 1.5.0"
+
   backend "s3" {
     bucket         = "terraform-state-bucket"
     key            = "state/terraform.tfstate"
@@ -20,7 +22,7 @@ terraform {
     skip_metadata_api_check     = true
     skip_region_validation      = true
     skip_requesting_account_id  = true
-    
+
     # Credentials are emulated
     access_key = "mock_key"
     secret_key = "mock_secret"

@@ -63,5 +63,5 @@ variable "ami_id" {
   type        = string
   description = "The AMI ID to use for the EC2 instances"
   # Defaulting to a standard Ubuntu 22.04 LTS AMI in us-east-1 (though LocalStack will mock it)
-  default     = "ami-0fc5d935ebf8bc3bc"
+  default = "ami-0fc5d935ebf8bc3bc"
 }

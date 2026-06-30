@@ -1,7 +1,7 @@
 # 1. Secret Generation (24-character master password)
 resource "random_password" "db_password" {
-  length           = 24
-  special          = true
+  length  = 24
+  special = true
   # Override specials to exclude character sets that could break URI connections or JSON strings
   override_special = "_!#%^&*"
 }
@@ -60,21 +60,21 @@ resource "aws_db_instance" "dev" {
 resource "aws_db_instance" "prod" {
   count = (var.environment == "prod" && !var.skip_rds) ? 1 : 0
 
-  identifier                  = "${var.environment}-db"
-  allocated_storage           = 50
-  max_allocated_storage       = 500
-  db_name                     = var.db_name
-  engine                      = "postgres"
-  engine_version              = "15.4"
-  instance_class              = "db.t3.small"
-  username                    = var.db_username
-  password                    = random_password.db_password.result
-  db_subnet_group_name        = aws_db_subnet_group.db[0].name
-  vpc_security_group_ids      = [var.database_sg_id]
-  multi_az                    = true
-  skip_final_snapshot         = false
-  final_snapshot_identifier   = "${var.environment}-db-final-snapshot"
-  deletion_protection         = true # RDS native deletion protection
+  identifier                = "${var.environment}-db"
+  allocated_storage         = 50
+  max_allocated_storage     = 500
+  db_name                   = var.db_name
+  engine                    = "postgres"
+  engine_version            = "15.4"
+  instance_class            = "db.t3.small"
+  username                  = var.db_username
+  password                  = random_password.db_password.result
+  db_subnet_group_name      = aws_db_subnet_group.db[0].name
+  vpc_security_group_ids    = [var.database_sg_id]
+  multi_az                  = true
+  skip_final_snapshot       = false
+  final_snapshot_identifier = "${var.environment}-db-final-snapshot"
+  deletion_protection       = true # RDS native deletion protection
 
   lifecycle {
     prevent_destroy = true
