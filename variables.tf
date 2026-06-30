@@ -54,3 +54,10 @@ variable "subnet_config" {
     }
   }
 }
+
+variable "skip_rds" {
+  type        = bool
+  description = "Skip deploying physical RDS instances when emulating in LocalStack Community Edition"
+  default     = true
+}
+

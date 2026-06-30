@@ -38,3 +38,14 @@ output "iam_instance_profile_name" {
   description = "The name of the IAM instance profile for compute instances"
 }
 
+output "db_endpoint" {
+  value       = module.database.db_endpoint
+  description = "The database connection endpoint"
+}
+
+output "ssm_password_path" {
+  value       = module.database.ssm_password_path
+  description = "The SSM parameter path containing the database password"
+}
+
+
