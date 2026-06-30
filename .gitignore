@@ -1,0 +1,18 @@
+# Terraform ignore
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfstate.*
+.terraform.lock.hcl
+*.tfvars
+*.tfvars.json
+
+# LocalStack data persistence directory
+localstack_data/
+
+# Temporary state query outputs
+*_state.json
+state_content.json
+
+# OS files
+.DS_Store

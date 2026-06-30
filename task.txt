@@ -1,0 +1,86 @@
+# Technical Assessment: Advanced 3-Tier Infrastructure & Observability Stack
+
+**Role:** Senior Site Reliability Engineer / Cloud Architect  
+**Time Expectation:** 2–3 Days  
+**Environment:** LocalStack (AWS Emulator)
+
+## 1. Project Scenario & Scope
+Our platform requires a highly available, secure, and production-grade observability environment. Your objective is to engineer a 3-tier AWS architecture from scratch using Terraform, ensuring strict network isolation, least-privilege access, and automated application bootstrapping.
+
+To avoid real cloud costs during development, this entire stack must be built and validated against **LocalStack**. 
+
+Instead of a generic application, you will bootstrap an open-source observability stack. The compute layer will deploy **Grafana** (via Docker), securely fetch database credentials from the secrets manager, and configure Grafana to use your highly-available relational database tier as its backend storage.
+
+---
+
+## 2. Mandatory Core Requirements
+
+### A. State Management & Multi-Environment Isolation
+* **Remote State Simulation:** Local file state (`terraform.tfstate`) is strictly forbidden for execution. Configure a remote S3 backend with a DynamoDB table for state locking, both emulated inside LocalStack.
+* **Workspaces:** Implement native Terraform Workspaces supporting two environments: `dev` and `prod`.
+* **Workspace Conditionals:** The infrastructure must adapt dynamically to the selected workspace:
+  * In `dev`, provision a single standalone EC2 instance and a single-AZ database.
+  * In `prod`, provision a multi-AZ database deployment and an Auto Scaling Group.
+
+### B. Structural Infrastructure & Advanced HCL Syntax
+Your codebase must completely avoid hardcoded repetition. Implement the following syntax patterns:
+* **Collection Iteration (`for_each` / `count`):** Instead of manually copying subnet resource blocks, use a map or list variable defining your subnet configuration and iterate over it to construct your public, private app, and private data subnets.
+* **Dynamic Blocks:** Construct the ingress/egress rules of your security groups using `dynamic "ingress"` and `dynamic "egress"` blocks driven by variable objects.
+* **Variable Validation:** Implement strict custom `validation` blocks within your `variables.tf` (e.g., enforce that the `environment_type` variable only accepts `development` or `production`).
+* **Output Targeting:** Use `outputs.tf` to cleanly expose the final Application Load Balancer DNS name or the Grafana access URL.
+
+### C. Resource Lifecycle Management (Day-2 Operations)
+You must demonstrate how to protect infrastructure during updates:
+* **Zero-Downtime Deployments:** Add a `lifecycle` block with `create_before_destroy = true` to your EC2 Launch Template or Auto Scaling Group to ensure new instances spin up before old ones are terminated during an AMI or configuration update.
+* **Data Protection:** Add a `lifecycle` block with `prevent_destroy = true` to the RDS database instance, but use logic to ensure this rule only applies when the workspace is `prod`.
+
+### D. Secure Secrets Management & IAM Chaining
+* **Zero Hardcoding:** No database passwords, access keys, or sensitive strings may exist in clear text inside your code or `.tfvars` files.
+* **Automated Password Generation:** Use the `random_password` provider to generate a cryptographically secure password for the database.
+* **Secure Storage:** Store this generated password in AWS Systems Manager (SSM) Parameter Store as a `SecureString`.
+* **Strict Security Group Chaining:** Security groups must reference other security groups directly. The Data tier must *only* permit incoming traffic on its database port (e.g., 5432 or 3306) if it originates from the specific Security Group ID attached to the Compute tier.
+* **Least-Privilege IAM Roles:** Create an IAM Role and Instance Profile for the EC2 compute nodes. Attach an inline policy that explicitly restricts read access *only* to the specific SSM Parameter containing the database credentials.
+
+### E. Observability Bootstrapping (Grafana)
+* **Dynamic User Data:** Pass a shell execution script to your instances using the native `templatefile()` function to inject structural variables (database host endpoint, database name, and secret path).
+* **The Deployment:** The script must:
+  1. Install Docker on the instance.
+  2. Use the AWS CLI to retrieve the database password from the local SSM Parameter Store endpoint.
+  3. Write a `grafana.ini` configuration file (or pass environment variables) that configures Grafana to use the RDS PostgreSQL/MySQL instance as its primary configuration database.
+  4. Start the Grafana Docker container exposing port 80 (or 3000, fronted by a load balancer).
+
+### F. Code Modularity
+The root directory must remain clean, containing only environment definitions and module invocations. Encapsulate your architecture cleanly inside:
+* `modules/vpc`
+* `modules/database`
+* `modules/compute`
+* `modules/security`
+
+---
+
+## 3. Mandatory Operational Guardrails
+
+Your execution will be graded on your adherence to enterprise-grade IaC principles:
+
+### I. Read the Plan Like a Hawk
+The most critical execution block in infrastructure automation is the planning stage. Meticulously read the output of `terraform plan` before every execution. Spot unexpected resource destructions or forced replacements before they happen.
+
+### II. Explicit and Implicit Dependency Graphs
+Ensure Terraform correctly understands the deployment sequence. You must rely on native resource attributes (e.g., `aws_vpc.main.id`) rather than passing hardcoded string IDs. This prevents race conditions and ensures the database and secrets exist before the ASG attempts to launch Grafana.
+
+### III. Linting, Validation, and Static Analysis
+Before pushing any code to your repository, you must run the following verification sequence:
+* `terraform fmt` to enforce idiomatic layout alignment.
+* `terraform validate` to ensure syntax validation.
+* Run a local static security scanner (such as `checkov` or `tfsec`) against your configurations to identify insecure default policies.
+
+---
+
+## 4. Submission Deliverables
+1. **GitHub Repository Link:** Clean git history showing atomic, structured commits.
+2. **Architecture Configuration Code:** The modularized HCL layout matching the blueprint above.
+3. **Comprehensive README.md:**
+   * Step-by-step instructions to initialize and boot LocalStack.
+   * Precise execution commands to build the remote backend, change workspaces, and spin up the environment.
+   * A short architecture description justifying your security group chaining and your lifecycle management approach.
+   * A brief note acknowledging where secrets live inside the state file and how you would protect them in a real AWS production environment.
