@@ -2,7 +2,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "5.45.0"
     }
   }
 }
@@ -26,4 +26,16 @@ provider "aws" {
     autoscaling          = "http://localhost:4566"
     elasticloadbalancing = "http://localhost:4566"
   }
+}
+
+locals {
+  env = var.environment_type == "development" ? "dev" : "prod"
+}
+
+module "vpc" {
+  source = "./modules/vpc"
+
+  vpc_cidr      = var.vpc_cidr
+  environment   = local.env
+  subnet_config = var.subnet_config
 }
